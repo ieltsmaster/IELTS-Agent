@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>IELTS Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+    }
+    .app {
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 17px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .icon-btn:active { transform: scale(0.96); background: var(--surface-soft); }
+
+    /* Chat Area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    .msg {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      line-height: 1.6;
+      font-size: 15px;
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      align-self: flex-end;
+      max-width: 85%;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .actions-left { display: flex; align-items: center; gap: 12px; }
+    .actions button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .actions button.active { color: var(--primary); font-weight: 600; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .composer {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .composer-right { display: flex; align-items: center; gap: 8px; }
+    .send-btn {
+      border: none;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+    .send-btn:active { background: var(--primary-dark); }
+
+    /* Drawer */
+    .drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.38);
+      display: none;
+      z-index: 30;
+    }
+    .drawer.open { display: flex; }
+    .drawer-panel {
+      width: 300px;
+      max-width: 84vw;
+      height: 100%;
+      background: var(--surface);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .history-item.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); font-weight: 600; }
+    .drawer-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .drawer-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .drawer-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Settings Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .field input, .field select {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-left">
+      <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <h1 class="title">IELTS Agent</h1>
+    </div>
+    <button class="icon-btn" id="newChatBtn" aria-label="New Chat">✎</button>
+  </header>
+
+  <main id="chat"></main>
+
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Ask about IELTS or the app..."></textarea>
+      <div class="composer-bar">
+        <button class="icon-btn" id="plusBtn" aria-label="Attach">+</button>
+        <input type="file" id="fileInput" hidden accept="image/*,.txt,.pdf,.doc,.docx" />
+        <div class="composer-right">
+          <button class="icon-btn" id="micBtn" aria-label="Voice">🎤</button>
+          <button class="send-btn" id="sendBtn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- History Drawer -->
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer-panel">
+    <div class="drawer-title">Chat History</div>
+    <div class="history-list" id="historyList"></div>
+    <div class="drawer-footer">
+      <button class="drawer-btn primary" id="drawerNewChat">+ New Chat</button>
+      <button class="drawer-btn" id="openSettingsBtn">⚙️ Settings (API Key & APK)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-card">
+    <div class="drawer-title">Agent Settings</div>
+    <div class="field">
+      <label for="providerSelect">API Provider</label>
+      <select id="providerSelect">
+        <option value="gemini">Google Gemini API</option>
+        <option value="openai">OpenAI Compatible API</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="apiKeyInput">API Key (ফোনে লোকাল স্টোরেজে সেভ হবে)</label>
+      <input type="password" id="apiKeyInput" placeholder="AIza... বা sk-..." />
+    </div>
+    <div class="field">
+      <label for="modelInput">Model Name</label>
+      <input type="text" id="modelInput" placeholder="gemini-2.5-flash" />
+    </div>
+    <div style="font-size:12px;color:var(--muted);background:var(--surface-soft);padding:10px;border-radius:12px;">
+      APK Build: GitHub Actions → <strong>Build IELTS Agent APK</strong> → Artifacts থেকে APK ডাউনলোড করুন।
+    </div>
+    <div class="modal-actions">
+      <button class="drawer-btn" style="width:auto;" onclick="closeSettings()">Cancel</button>
+      <button class="drawer-btn primary" style="width:auto;" id="saveSettingsBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'ielts_agent_state_v1';
+  const defaultState = {
+    activeId: 'chat-1',
+    settings: { provider: 'gemini', apiKey: '', model: 'gemini-2.5-flash' },
+    chats: [
+      {
+        id: 'chat-1',
+        title: 'IELTS Preparation Guide',
+        messages: [
+          {
+            role: 'bot',
+            text: 'আপনি আমাকে IELTS প্রস্তুতির যেকোনো বিষয়ে প্রশ্ন করতে পারেন—Writing feedback, Speaking tips, Reading বা Mock Test। Settings থেকে আপনার API Key সেট করলে লাইভ উত্তর পাবেন।'
+          }
+        ]
+      }
+    ]
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+    } catch {
+      return structuredClone(defaultState);
+    }
+  }
+
+  let state = loadState();
+  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function getActiveChat() {
+    return state.chats.find(c => c.id === state.activeId) || state.chats[0];
+  }
+
+  const chatEl = document.getElementById('chat');
+  const inputEl = document.getElementById('input');
+  const drawerEl = document.getElementById('drawer');
+  const modalEl = document.getElementById('settingsModal');
+
+  function autoResize() {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 220) + 'px';
+  }
+  inputEl.addEventListener('input', autoResize);
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    state.chats.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'history-item' + (c.id === state.activeId ? ' active' : '');
+      div.textContent = c.title || 'New Chat';
+      div.onclick = () => {
+        state.activeId = c.id;
+        saveState();
+        renderAll();
+        closeDrawer();
+      };
+      list.appendChild(div);
+    });
+  }
+
+  function renderChat() {
+    const active = getActiveChat();
+    chatEl.innerHTML = '';
+
+    active.messages.forEach((m, idx) => {
+      const div = document.createElement('div');
+      div.className = 'msg ' + m.role;
+      if (m.role === 'user') {
+        div.textContent = m.text;
+      } else {
+        const textNode = document.createElement('div');
+        textNode.textContent = m.text;
+        div.appendChild(textNode);
+
+        const bar = document.createElement('div');
+        bar.className = 'actions';
+        bar.innerHTML = `
+          <div class="actions-left">
+            <button data-act="copy">Copy</button>
+            <button data-act="like" class="${m.rating === 'like' ? 'active' : ''}">👍</button>
+            <button data-act="dislike" class="${m.rating === 'dislike' ? 'active' : ''}">👎</button>
+            <button data-act="share">Share</button>
+          </div>
+          <button data-act="speak">🔊</button>
+        `;
+        bar.querySelector('[data-act="copy"]').onclick = (e) => {
+          navigator.clipboard?.writeText(m.text);
+          e.target.textContent = 'Copied';
+          setTimeout(() => (e.target.textContent = 'Copy'), 1200);
+        };
+        bar.querySelector('[data-act="like"]').onclick = () => {
+          m.rating = m.rating === 'like' ? null : 'like';
+          saveState();
+          renderChat();
+        };
+        bar.querySelector('[data-act="dislike"]').onclick = () => {
+          m.rating = m.rating === 'dislike' ? null : 'dislike';
+          saveState();
+          renderChat();
+        };
+        bar.querySelector('[data-act="share"]').onclick = () => {
+          if (navigator.share) navigator.share({ text: m.text });
+          else { navigator.clipboard?.writeText(m.text); alert('Copied for sharing'); }
+        };
+        bar.querySelector('[data-act="speak"]').onclick = () => {
+          if ('speechSynthesis' in window) {
+            speechSynthesis.cancel();
+            speechSynthesis.speak(new SpeechSynthesisUtterance(m.text));
+          }
+        };
+        div.appendChild(bar);
+      }
+      chatEl.appendChild(div);
+    });
+
+    if (active.messages.length <= 1) {
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      [
+        ['Writing Tips', 'Writing Task 2 Band 6.5 tips দাও'],
+        ['Speaking Part 1', 'Speaking Part 1 sample প্রশ্ন দাও'],
+        ['Reading Help', 'Reading time management কীভাবে করব?']
+      ].forEach(([label, prompt]) => {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = label;
+        b.onclick = () => sendMessage(prompt);
+        chips.appendChild(b);
+      });
+      chatEl.appendChild(chips);
+    }
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  function renderAll() {
+    renderHistory();
+    renderChat();
+  }
+
+  async function callAI(promptText) {
+    const { provider, apiKey, model } = state.settings;
+    if (!apiKey) {
+      return 'API Key সেট করা নেই। বাম পাশের ☰ মেনু → Settings-এ গিয়ে আপনার API Key সেভ করুন।';
+    }
+    try {
+      if (provider === 'gemini') {
+        const m = model || 'gemini-2.5-flash';
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || 'উত্তর পাওয়া যায়নি।';
+      } else {
+        const m = model || 'gpt-4o-mini';
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({ model: m, messages: [{ role: 'user', content: promptText }] })
+        });
+        const data = await res.json();
+        return data?.choices?.[0]?.message?.content || data?.error?.message || 'উত্তর পাওয়া যায়নি।';
+      }
+    } catch (err) {
+      return 'নেটওয়ার্ক বা API কলের সমস্যা হয়েছে: ' + err.message;
+    }
+  }
+
+  async function sendMessage(overrideText) {
+    const text = (overrideText ?? inputEl.value).trim();
+    if (!text) return;
+    const active = getActiveChat();
+    if (active.messages.length === 1) active.title = text.slice(0, 32);
+    active.messages.push({ role: 'user', text });
+    if (!overrideText) { inputEl.value = ''; autoResize(); }
+    saveState();
+    renderChat();
+
+    const reply = await callAI(text);
+    active.messages.push({ role: 'bot', text: reply });
+    saveState();
+    renderChat();
+  }
+
+  function createNewChat() {
+    const id = 'chat-' + Date.now();
+    state.chats.unshift({
+      id,
+      title: 'New Chat',
+      messages: [{ role: 'bot', text: 'নতুন চ্যাট শুরু হয়েছে। আপনার IELTS প্রশ্ন লিখুন।' }]
+    });
+    state.activeId = id;
+    saveState();
+    renderAll();
+    closeDrawer();
+  }
+
+  document.getElementById('menuBtn').onclick = () => drawerEl.classList.add('open');
+  function closeDrawer() { drawerEl.classList.remove('open'); }
+  document.getElementById('newChatBtn').onclick = createNewChat;
+  document.getElementById('drawerNewChat').onclick = createNewChat;
+  document.getElementById('sendBtn').onclick = () => sendMessage();
+
+  document.getElementById('plusBtn').onclick = () => document.getElementById('fileInput').click();
+  document.getElementById('fileInput').onchange = (e) => {
+    const f = e.target.files?.[0];
+    if (f) {
+      inputEl.value = (inputEl.value ? inputEl.value + '\n' : '') + `[Attached: ${f.name}]`;
+      autoResize();
+    }
+  };
+
+  document.getElementById('micBtn').onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert('এই ডিভাইসে ভয়েস ইনপুট সাপোর্ট নেই।');
+    const rec = new SR();
+    rec.lang = 'bn-BD';
+    rec.onresult = (ev) => {
+      const t = ev.results[0][0].transcript;
+      inputEl.value = (inputEl.value ? inputEl.value + ' ' : '') + t;
+      autoResize();
+    };
+    rec.start();
+  };
+
+  document.getElementById('openSettingsBtn').onclick = () => {
+    document.getElementById('providerSelect').value = state.settings.provider;
+    document.getElementById('apiKeyInput').value = state.settings.apiKey;
+    document.getElementById('modelInput').value = state.settings.model;
+    modalEl.classList.add('open');
+  };
+  function closeSettings() { modalEl.classList.remove('open'); }
+  document.getElementById('saveSettingsBtn').onclick = () => {
+    state.settings = {
+      provider: document.getElementById('providerSelect').value,
+      apiKey: document.getElementById('apiKeyInput').value.trim(),
+      model: document.getElementById('modelInput').value.trim() || 'gemini-2.5-flash'
+    };
+    saveState();
+    closeSettings();
+  };
+
+  renderAll();
+</script>
+</body>
+</html>
