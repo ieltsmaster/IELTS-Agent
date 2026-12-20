@@ -21,7 +21,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '21'
 
       - name: Create Capacitor project & assemble APK
         run: |
@@ -34,8 +34,11 @@ jobs:
           npx cap add android
           npx cap sync android
           cd android
+          if [ -f variables.gradle ]; then
+            sed -i 's/javaVersion = JavaVersion.VERSION_17/javaVersion = JavaVersion.VERSION_21/g' variables.gradle || true
+          fi
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
