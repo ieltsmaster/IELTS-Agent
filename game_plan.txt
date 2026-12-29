@@ -1,0 +1,35 @@
+# Simple Web Game Development Plan: "Word Quest" (IELTS Vocabulary Game)
+
+## 1. Project Overview
+- **Game Name:** Word Quest
+- **Objective:** Match English vocabulary words with their correct meanings to score points. Designed to help with IELTS preparation.
+- **Target Audience:** Students and English learners.
+
+## 2. Core Features
+- **Start Screen:** A clean welcome screen with a "Start Game" button.
+- **Gameplay Area:** 
+  - Displays a random vocabulary word.
+  - 4 multiple-choice options for the meaning.
+  - Score tracker and a simple timer.
+- **Feedback System:** Immediate visual feedback (Green for correct, Red for incorrect).
+- **Game Over Screen:** Shows the final score with a "Play Again" option.
+
+## 3. Technology Stack
+- **HTML5:** For structuring the game layout.
+- **CSS3:** For styling, colors, and responsive design.
+- **JavaScript (Vanilla):** For game logic, score calculation, and interactivity.
+
+## 4. Development Steps
+1. **Step 1: HTML Structure**
+   - Create container divs for the start screen, question card, options, and score panel.
+2. **Step 2: CSS Styling**
+   - Design a modern, clean, and friendly user interface with pleasant colors.
+3. **Step 3: JavaScript Logic**
+   - Create an array of vocabulary objects (Word, Options, Correct Answer).
+   - Write functions to load questions, check user answers, update the score, and handle the timer.
+4. **Step 4: Testing & Polish**
+   - Test the game in a browser to ensure smooth gameplay and fix any bugs.
+
+## 5. Future Enhancements (Optional)
+- Add sound effects for correct/wrong answers.
+- Implement high score saving using browser LocalStorage.
